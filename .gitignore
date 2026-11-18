@@ -26,8 +26,8 @@ secrets/
 # download working. Large binaries; not ours to redistribute.
 etc/firmware/
 
-# Claude Code: commands and shared settings are committed; per-user permission
-# grants are not.
+# Claude Code: commands are committed. Permission grants are per-user and live
+# only in settings.local.json; no settings.json is shared (estate rule, 2026-11-17).
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 
