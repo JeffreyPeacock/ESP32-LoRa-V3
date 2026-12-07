@@ -6,6 +6,16 @@ column that is analysis rather than board data.
 
 **Snapshot:** 2026-09-27 20:51 MST · 10 open · 8 Backlog · 2 In Progress
 
+## New Issues
+
+|  Pri   | #  |    Status   | Milestone | Title | Note |
+|:------:|:--:|:-----------:|:---------:|-------|------|
+| **p3** | 19 |   Backlog   |    Solo   | Epic: FTG1's direct messages reach the owner's phone from anywhere | New 2026-12-06 21:15 MST. Child of #16. Runs the existing listener on pi4 so a DM to FTG1 arrives as email and SMS anywhere. Two host-side prerequisites, mail and a dead-man check, are tracked by pi4's administrator outside this repo. |
+| **p3** | 20 |   Backlog   |    Solo   | Deploy the message listener on pi4 under the ftg account | New 2026-12-06 21:15 MST. A user unit of `ftg` beside meshview, port by by-path, `dm_only = true`, dry run first. Removes the dead unit on mahtoh. |
+| **p3** | 21 |   Backlog   |    Solo   | Prove a direct message to FTG1 reaches the phone, and correct the listener docs | New 2026-12-06 21:15 MST. Blocked by #20 and the host-side mail prerequisite. A broadcast is the control that must not reach the phone. |
+| **p4** | 22 |   Backlog   |    Solo   | Listener: ping a dead-man check so a stopped listener is noticed | New 2026-12-06 21:15 MST. A quiet mesh and a dead listener look the same today. Needs the host-side check and its ping URL. |
+| **p4** | 23 |   Backlog   |    Solo   | Reply to FTG1's messages from the phone while away, through a VPN to the LAN | New 2026-12-07 11:51 MST. Child of #19, optional. The app reaches FTG1 over port 4403, which has no password, so a VPN is the only acceptable path. A phone that stays connected uses one of the radio's few TCP slots. The VPN server needs a ticket in the host or network lane. |
+
 |  Pri   | #  |    Status   | Milestone | Title | Note |
 |:------:|:--:|:-----------:|:---------:|-------|------|
 | **p2** | 8  | In Progress |    Solo   | Evaluate Reticulum / RNode on the same board | Paused, not abandoned. Both boards were RNode and are now Meshtastic; `etc/rnode/RESTORE.md` has everything needed to go back. |
