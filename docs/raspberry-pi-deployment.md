@@ -273,7 +273,19 @@ remember that the relay accepting a message is not the handset receiving it.
 channels, the PKI keys and the fixed position all live in the radio's flash.
 Moving it to a different computer changes nothing on the air.
 
-**The phone keeps talking to FTG2**, which is unaffected by any of this.
+**The phone keeps talking to FTG2**, which is unaffected by any of this. That
+was true when this was written and is not true now: FTG2 was lost on 2026-09-22
+and was removed from the NodeDB, the peer ledger and meshview. A replacement
+board is in hand as of 2026-09-25 and its MAC has not been read yet.
+
+## The listener left behind on the desktop
+
+**The listener on mahtoh is stopped and disabled**, and it must stay that way
+until its port is re-pointed. Its `[listen] port` still names
+`...usb-0:3:1.0-port0`, the desktop socket the board left on 2026-09-22, and no
+radio has been behind that path since. Read the by-path name on whichever host
+will run the listener with `heltec-dev.sh ports`, set `[listen] port` to it, and
+only then enable the unit.
 
 ## meshview: two behaviours that look like faults
 

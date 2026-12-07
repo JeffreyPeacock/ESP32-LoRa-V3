@@ -677,7 +677,9 @@ docs/power-budget.md                  whole-board current draw, and the runtime 
 docs/meshtastic-gateway-setup.md      radio-side setup that feeds meshview, any host
 docs/arizona-mesh-community.md        the AZ community conventions FTG1 follows
 docs/shell-conventions.md             shell rules, and the false-zero traps
-scripts/as-owner.sh                   run a gh command as the owning account
+docs/leds-and-charging.md             the two LEDs, the charger, and the VBUS restart
+docs/meshview-privacy-and-config.md   meshview's config surface, and what it sends out
+scripts/as-owner.sh                   DEPRECATED 2026-12-06 — use GH_TOKEN=$(gh auth token --user ...)
 etc/reticulum/          Reticulum config for FTG1, and its backups
 etc/secrets/            device config exports and anything else local — gitignored
 etc/firmware/           vendor images kept for rollback — gitignored

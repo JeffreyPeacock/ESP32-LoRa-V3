@@ -5,9 +5,9 @@ establish and are easy to get wrong from memory or from generic documentation.
 
 ## What this project is
 
-A Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262), **FTG1**, intended to exchange
-text messages with radios at **SJC** and **SNA**, hundreds of km away. Sites are
-named by the nearest airport ident.
+**FTG1**, a Heltec WiFi LoRa 32 V3, is to exchange text messages with radios at
+**SJC** and **SNA**, hundreds of km away. README describes the board and the
+three sites.
 
 Two constraints shape everything. **Only FTG1 is ours**, so prefer work that can
 be completed and verified solo. And **a backbone is required between sites**:
@@ -50,27 +50,15 @@ wrong. `include/board_pins.h` is the authority; use it, not the variant.
 ### The two LEDs mean completely different things
 
 **Orange = charger, hardware. White = firmware, GPIO35.** Confusing them wastes
-time, because only one of them says anything about software.
+time, because only one says anything about software. Orange is the TP4054
+charger's `CHRG` pin, which no GPIO can touch, and it **goes out when the cycle
+ends** — orange then dark is a completed charge, not a fault. **Any VBUS dip
+starts a fresh cycle**, so read nothing into it beyond "charging".
 
-The **orange** LED is driven by the **TP4054** lithium charger's open-drain
-`CHRG` pin through a 330 Ω resistor. No GPIO is involved and the ESP32 cannot
-affect it. It lights while charging and **goes out when the cycle terminates** —
-so orange-then-dark over a few hours is a completed charge, not a fault. The
-schematic names the colour explicitly; the reference designator is probably
-`LED2` but the drawing extracts poorly to text, so trust the colour, not the
-number.
-
-**A steady LED is never the firmware.** RNode animates the white LED and nothing
-else: standby breathes, not-ready breathes faster, error flashes. Its only
-steady state is `led_indicate_console`, which is NeoPixel-only and the V3 has no
-NeoPixel — both RX and TX map to `pin_led_rx = 35`. So a constant light on this
-board is the charger talking.
-
-**The charger restarts on any VBUS interruption.** Observed 2026-08-27: the
-orange LED lit when an unrelated device was plugged into the same powered hub. A
-momentary dip drops a bus-powered board to battery, and when USB returns the
-TP4054 starts a fresh top-up cycle. The trigger was never conclusively
-identified — **read nothing into the LED beyond "a charge cycle is running"**.
+**A steady LED is never the firmware.** RNode only animates the white LED, and
+its one steady state needs a NeoPixel this board does not have, so a constant
+light is the charger. Detail in
+[`docs/leds-and-charging.md`](docs/leds-and-charging.md).
 
 Verified on the bench: OLED answers at 0x3C, SX1262 initialises at 915 MHz,
 MAC `44:1B:F6:FB:8E:00`, ESP32-S3 rev v0.2, 8 MB flash, no PSRAM.
@@ -201,20 +189,19 @@ an ordinary case.
 **FTG1 lives on pi4 since 2026-09-22**, USB-attached, and **nothing holds the
 serial port**: the MQTT proxy that used to is stopped and disabled.
 
-**FTG2 was lost and presumed destroyed on 2026-09-22** and removed from the
-NodeDB, the peer ledger and meshview. **A replacement board is in hand as of
-2026-09-25, so keep every FTG2 configuration file and document — do not delete
-them on the strength of "presumed destroyed".** The node ID does not transfer:
-it is derived from the MAC, so `44:1B:F6:FA:AC:5C` identifies only the lost
-board, and the new MAC must be read off the new one.
+**FTG2 was lost on 2026-09-22** and removed from the NodeDB, the peer ledger
+and meshview. **A replacement board is in hand as of 2026-09-25, so keep every
+FTG2 configuration file and document** rather than deleting them on the strength
+of "presumed destroyed". The node ID does not transfer, because it comes from
+the MAC: `44:1B:F6:FA:AC:5C` identifies only the lost board.
 
 The radio-side setup that makes a node report into meshview is in
 `docs/meshtastic-gateway-setup.md`, written host-agnostically so it can be
 reproduced elsewhere; this project's host specifics are in the README.
 
-**The listener on mahtoh is stopped and disabled.** It pointed at
-`…usb-0:3:1.0-port0`, a path with no radio behind it since 2026-09-22. Re-point
-its `[listen] port` before re-enabling it anywhere.
+**The listener on mahtoh is stopped and disabled** and its `[listen] port`
+still names a desktop socket with no radio behind it. Re-point it before
+enabling the unit anywhere: `docs/raspberry-pi-deployment.md`.
 
 **The serial port serves one process at a time.** Whatever holds it blocks
 `meshtastic --port`, and the symptom is a silent non-response, not an error.
@@ -328,11 +315,10 @@ only when a phone is involved and FTG1 has run WiFi (so no BLE) since
 ## MQTT without WiFi, if Bluetooth must stay on
 
 **WiFi and BLE cannot both run on this chip.** `mqtt.proxy_to_client_enabled`
-makes the radio hand its MQTT traffic to whatever client holds a link, so a
-process on the host can carry it while a phone stays paired over Bluetooth.
-Retired on 2026-09-23 when FTG1 moved to its own WiFi. Full write-up, including
-the working proxy and the uplink-only reasoning, in
-`docs/mqtt-over-serial-proxy.md`.
+makes the radio hand its MQTT traffic to whatever client holds the link, so a
+host process can carry it while a phone stays paired. Retired 2026-09-23 when
+FTG1 moved to its own WiFi; the working proxy and the uplink-only reasoning are
+in `docs/mqtt-over-serial-proxy.md`.
 
 **The radio must be rebooted after MQTT is enabled**, whichever transport it
 uses. The firmware starts its MQTT module at boot; configured while running, it
@@ -414,20 +400,16 @@ Meshtastic and RNode announce themselves in their own boot logs.
 **`heltec-dev.sh flash` overwrites whatever is there**, so run
 `meshtastic --export-config` first if the configuration matters.
 
-**Do not use Meshtastic's own `device-install.sh` on this board.** 2.7.26 reads
-the real spiffs offset from `.mt.json` and then flashes littlefs to a hardcoded
-`0x300000` anyway. On the heltec-v3 8MB scheme spiffs is at `0x670000` and
-`0x300000` is inside `app1`, so it erases the OTA image it wrote seconds
-earlier. **The board still boots**, which is why this is easy to miss. Flash by
-hand per `docs/flashing-meshtastic.md`.
+**Do not use Meshtastic's own `device-install.sh` on this board.** It flashes
+littlefs to a hardcoded `0x300000`, which on the heltec-v3 8MB scheme is inside
+`app1` rather than at spiffs, so it erases the OTA image it wrote seconds
+earlier. **The board still boots**, which is why this is easy to miss.
 
-FTG1 runs Meshtastic **2.7.26.54e0d8d**, target `heltec-v3`. **That is still the
-newest non-prerelease release** as of 2026-12-06: the whole 2.8.x line is marked
-prerelease, so the top of the release list is not the latest stable build. Query
-the channel before flashing — see
-[`docs/flashing-meshtastic.md`](docs/flashing-meshtastic.md), which also records
-that the partition offsets must come from the downloaded release's own
-`.mt.json` rather than being reused from 2.7.26.
+FTG1 runs Meshtastic **2.7.26.54e0d8d**, target `heltec-v3`, and **that is still
+the newest non-prerelease release** as of 2026-12-06, because the whole 2.8.x
+line is marked prerelease. Flash by hand, and read the partition offsets out of
+the downloaded release's own `.mt.json` instead of reusing 2.7.26's:
+[`docs/flashing-meshtastic.md`](docs/flashing-meshtastic.md).
 
 ## A direct message needs the recipient's public key, or it never transmits
 
@@ -553,15 +535,11 @@ write a line:
 - **Watch for functions shadowing commands.** A status helper named `head()` once
   shadowed `/usr/bin/head` in the same script. shellcheck does not catch this.
 
-And two rules that decide whether a check means anything:
-
-- **A zero from a line-based check usually means the check is broken** — a
-  pipeline's status comes from its *last* command, `\|` in `grep -E` is a
-  literal pipe, wrapped prose is invisible to line-based `grep`, and `awk`
-  counts bytes. **Match something known present before trusting a zero.**
-- **`mosquitto_sub` block-buffers whenever stdout is not a tty**, so under
-  `timeout` it prints nothing at all. Redirecting to a file does **not** fix it.
-  Use `stdbuf -oL` or the producer's own clean-exit timeout.
+And two rules that decide whether a check means anything, both in the doc in
+full. **A zero from a line-based check usually means the check is broken**, so
+match something known present before trusting a zero. And **`mosquitto_sub`
+block-buffers whenever stdout is not a tty**, so under `timeout` it prints
+nothing, and redirecting to a file does not fix it.
 
 ## The second radio lives in its own project
 
@@ -589,13 +567,11 @@ here, and the failure is misleading because creating an issue still succeeds
 while closing it fails with what looks like a token-scope error.
 
 **Run every `gh` as `GH_TOKEN=$(gh auth token --user JeffreyPeacock) gh …`.**
-Do **not** run `gh auth switch`, and do not use `scripts/as-owner.sh`, which
-wraps it. This file said to use that wrapper until 2026-12-06 and that is now
-wrong: the active `gh` account is one setting shared by every session on this
-machine, so switching it reaches into other projects' sessions. The wrapper
-restores the previous account when it exits, which does not help a session that
-read the setting while it was switched. git needs no wrapper — `user.name` and
-`user.email` are pinned in this repo's own config.
+Do **not** run `gh auth switch`: the active account is one setting shared by
+every session on this machine. This file said to use `scripts/as-owner.sh`,
+which wraps that switch, until 2026-12-06, and that was wrong; the script now
+carries a deprecation header giving the reason. git needs no wrapper, because
+`user.name` and `user.email` are pinned in this repo's own config.
 
 | Thing | ID |
 |---|---|
@@ -655,7 +631,6 @@ IDs, gates and hardware realities of this repo.
 | `/priority-review` | Rebuild `docs/ticket-priority-review.md`, the at-a-glance Quick View |
 | `/export-transcript` | Render the session log as text, with secrets masked |
 | `scripts/peers-report.sh` | Rebuild `docs/peers.local.md` from the radio's NodeDB |
-| `scripts/as-owner.sh` | Run a `gh` command as `JeffreyPeacock`, then restore the previous account |
 | `/create-plan` | Enter plan mode for a task |
 | `/trim-claude-md` | Bring this file back under 40k without losing findings |
 | `/prep-compaction` | Fold session findings into the docs before context is lost |
