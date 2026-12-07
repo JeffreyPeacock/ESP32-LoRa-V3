@@ -4,17 +4,7 @@ The [LoRa Wide-Area Mesh board](https://github.com/users/JeffreyPeacock/projects
 authoritative detail. This is the at-a-glance ordering the board does not give cleanly, plus a Note
 column that is analysis rather than board data.
 
-**Snapshot:** 2026-09-27 20:51 MST · 10 open · 8 Backlog · 2 In Progress
-
-## New Issues
-
-|  Pri   | #  |    Status   | Milestone | Title | Note |
-|:------:|:--:|:-----------:|:---------:|-------|------|
-| **p3** | 19 |   Backlog   |    Solo   | Epic: FTG1's direct messages reach the owner's phone from anywhere | New 2026-12-06 21:15 MST. Child of #16. Runs the existing listener on pi4 so a DM to FTG1 arrives as email and SMS anywhere. Two host-side prerequisites, mail and a dead-man check, are tracked by pi4's administrator outside this repo. |
-| **p3** | 20 |   Backlog   |    Solo   | Deploy the message listener on pi4 under the ftg account | New 2026-12-06 21:15 MST. A user unit of `ftg` beside meshview, port by by-path, `dm_only = true`, dry run first. Removes the dead unit on mahtoh. |
-| **p3** | 21 |   Backlog   |    Solo   | Prove a direct message to FTG1 reaches the phone, and correct the listener docs | New 2026-12-06 21:15 MST. Blocked by #20 and the host-side mail prerequisite. A broadcast is the control that must not reach the phone. |
-| **p4** | 22 |   Backlog   |    Solo   | Listener: ping a dead-man check so a stopped listener is noticed | New 2026-12-06 21:15 MST. A quiet mesh and a dead listener look the same today. Needs the host-side check and its ping URL. |
-| **p4** | 23 |   Backlog   |    Solo   | Reply to FTG1's messages from the phone while away, through a VPN to the LAN | New 2026-12-07 11:51 MST. Child of #19, optional. The app reaches FTG1 over port 4403, which has no password, so a VPN is the only acceptable path. A phone that stays connected uses one of the radio's few TCP slots. The VPN server needs a ticket in the host or network lane. |
+**Snapshot:** 2026-12-07 12:16 MST · 15 open · 13 Backlog · 2 In Progress
 
 |  Pri   | #  |    Status   | Milestone | Title | Note |
 |:------:|:--:|:-----------:|:---------:|-------|------|
@@ -24,6 +14,11 @@ column that is analysis rather than board data.
 | **p3** | 10 |   Backlog   |   Multi   | Decide the production backbone and broker | #7 narrowed this: a broker on a private LAN address cannot serve another site. Needs a public host or a VPN. |
 | **p3** | 16 |   Backlog   |     —     | Epic: Meshtastic — bring-up, survey, MQTT bridging and what is left | Where the current work belongs. The listener, the two-radio messaging path and the Pi move all sit under this and are not yet itemised as children. |
 | **p3** | 17 |   Backlog   |    Solo   | Install Sideband desktop and connect it to FTG1 | Blocked while FTG1 runs Meshtastic; Sideband needs RNode. Reopen with #8. |
+| **p3** | 19 |   Backlog   |    Solo   | Epic: FTG1's direct messages reach the owner's phone from anywhere | New 2026-12-06 21:15 MST. Child of #16. Runs the existing listener on pi4 so a DM to FTG1 arrives as email and SMS anywhere. Two host-side prerequisites, mail and a dead-man check, are tracked by pi4's administrator outside this repo. |
+| **p3** | 20 |   Backlog   |    Solo   | Deploy the message listener on pi4 under the ftg account | New 2026-12-06 21:15 MST. A user unit of `ftg` beside meshview, port by by-path, `dm_only = true`, dry run first. Removes the dead unit on mahtoh. |
+| **p3** | 21 |   Backlog   |    Solo   | Prove a direct message to FTG1 reaches the phone, and correct the listener docs | New 2026-12-06 21:15 MST. Blocked by #20 and the host-side mail prerequisite. A broadcast is the control that must not reach the phone. |
+| **p4** | 22 |   Backlog   |    Solo   | Listener: ping a dead-man check so a stopped listener is noticed | New 2026-12-06 21:15 MST. A quiet mesh and a dead listener look the same today. Needs the host-side check and its ping URL. |
+| **p4** | 23 |   Backlog   |    Solo   | Reply to FTG1's messages from the phone while away, through a VPN to the LAN | New 2026-12-07 11:51 MST. Child of #19, optional. The app reaches FTG1 over port 4403, which has no password, so a VPN is the only acceptable path. A phone that stays connected uses one of the radio's few TCP slots. The VPN server needs a ticket in the host or network lane. |
 | **p5** | 11 |   Backlog   |    Solo   | Calibrate VBAT_DIVIDER against a meter | Blocked by #13 — cannot calibrate a divider that will not connect. Also needs a pack and a meter. |
 | **p5** | 12 |   Backlog   |   Multi   | Bring SNA online | Deferred until FTG1-to-SJC works. The same handoff packet applies. |
 | **p5** | 13 |   Backlog   |    Solo   | Flash the diagnostic and settle the ADC_CTRL polarity | Testable with no battery: the charger rail gives ~845 mV on the correct polarity and ~0 on the wrong one. Settles a documented-as-fact error. |
@@ -33,7 +28,7 @@ column that is analysis rather than board data.
 
 | Priority | p1 | p2 | p3 | p4 | p5 | — | Total |
 |:--------:|:--:|:--:|:--:|:--:|:--:|:-:|:-----:|
-|   Open   | 0  | 2  | 4  | 0  | 4  | 0 |   10  |
+|   Open   | 0  | 2  | 7  | 2  | 4  | 0 |   15  |
 
 &nbsp;
 
