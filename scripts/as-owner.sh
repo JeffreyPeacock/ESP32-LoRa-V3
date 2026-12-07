@@ -6,18 +6,26 @@
 #   ./scripts/as-owner.sh gh issue close 18 --repo JeffreyPeacock/ESP32-LoRa-V3
 #   ./scripts/as-owner.sh gh project item-list 10 --owner JeffreyPeacock
 #
-# Two accounts are logged into gh on this machine because the owner works on
-# several projects at once. Everything touching THIS repo, its board, and any
-# cross-component ticket filed on its behalf must go out as JeffreyPeacock.
-# WhiteFeatherAI has pull access only here, and the failure is misleading: an
-# issue can still be created, but closing it fails with a message about
-# permissions rather than about the wrong account being selected.
+# DEPRECATED 2026-12-06. Do not use this script. Run gh like this instead:
 #
-# gh has no per-repository account setting and no --user flag on its commands,
-# so the active account is global and this script switches it, runs the command,
-# and switches back. git needs none of this: user.name and user.email are pinned
-# in this repository's own config, which overrides the global file and cannot
-# leak into another project.
+#   GH_TOKEN=$(gh auth token --user JeffreyPeacock) gh issue close 18 \
+#       --repo JeffreyPeacock/ESP32-LoRa-V3
+#
+# This script was written on the belief that gh has no way to pick an account
+# per command, so the only route was to switch the active account, run, and
+# switch back. That belief was wrong: `gh auth token --user <account>` prints
+# that account's token, and passing it in GH_TOKEN selects the account for one
+# command only. The active-account setting is shared by every session on this
+# machine, so switching it reaches into other projects' sessions, and restoring
+# it on exit does not help a session that read it while it was switched.
+#
+# Kept only so an older transcript that names it still resolves. It is still
+# true that a second account is logged into gh with pull access only here, and
+# that the failure is misleading: an issue can still be created, but closing it
+# fails with a message about permissions rather than about the wrong account.
+# git needs none of this: user.name and user.email are pinned in this
+# repository's own config, which overrides the global file and cannot leak into
+# another project.
 #
 # Exit status is the command's own, so this is safe to use in a pipeline.
 

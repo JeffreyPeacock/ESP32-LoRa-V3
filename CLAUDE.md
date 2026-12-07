@@ -147,6 +147,17 @@ credentials in `etc/secrets/azmsh-mqtt.conf`. Two things are easy to get wrong:
   stops ingesting. FTG1 publishes under `msh/US/AZ/Flagstaff` and an
   outbound-only mosquitto bridge forwards it.
 
+**meshview itself is read-only outward, and the Arizona fork is four commits.**
+[`docs/meshview-privacy-and-config.md`](docs/meshview-privacy-and-config.md) has
+the whole configuration surface, the two sample keys that do nothing, the three
+settings that are real privacy levers, and the proof that upstream has no way to
+publish or post anything anywhere. **It also records that their fork does not
+touch `is_mqtt_gateway`,** so meshview #153 is present there unchanged and is why
+azmsh.net shows "MQTT Gateway: No" for FTG1. Two traps worth knowing before
+changing our deployment: meshview reads its config **once at import**, so the web
+and ingest processes disagree until both restart, and the `[site]` feature
+toggles only hide menu links while every route keeps serving.
+
 ## There is an active mesh in range of FTG1 (#3)
 
 **FTG1 is not isolated.** 185 peers in the ledger as of 2026-09-25, 101 with
@@ -410,7 +421,13 @@ the real spiffs offset from `.mt.json` and then flashes littlefs to a hardcoded
 earlier. **The board still boots**, which is why this is easy to miss. Flash by
 hand per `docs/flashing-meshtastic.md`.
 
-FTG1 runs Meshtastic **2.7.26.54e0d8d**, target `heltec-v3`.
+FTG1 runs Meshtastic **2.7.26.54e0d8d**, target `heltec-v3`. **That is still the
+newest non-prerelease release** as of 2026-12-06: the whole 2.8.x line is marked
+prerelease, so the top of the release list is not the latest stable build. Query
+the channel before flashing — see
+[`docs/flashing-meshtastic.md`](docs/flashing-meshtastic.md), which also records
+that the partition offsets must come from the downloaded release's own
+`.mt.json` rather than being reused from 2.7.26.
 
 ## A direct message needs the recipient's public key, or it never transmits
 
@@ -567,10 +584,17 @@ Mesh**, project **#10**, owned by the **user** `JeffreyPeacock` — GraphQL uses
 labels.
 
 **Everything here goes out as `JeffreyPeacock`** — repo, board, and any
-cross-component ticket. Two accounts are logged into `gh`; `WhiteFeatherAI` has
-**`pull` only** here, and the failure is misleading because creating an issue
-still succeeds while closing it fails with what looks like a token-scope error.
-Wrap `gh` in `scripts/as-owner.sh`. git needs no wrapper — `user.name` and
+cross-component ticket. A second account is logged into `gh` with **`pull` only**
+here, and the failure is misleading because creating an issue still succeeds
+while closing it fails with what looks like a token-scope error.
+
+**Run every `gh` as `GH_TOKEN=$(gh auth token --user JeffreyPeacock) gh …`.**
+Do **not** run `gh auth switch`, and do not use `scripts/as-owner.sh`, which
+wraps it. This file said to use that wrapper until 2026-12-06 and that is now
+wrong: the active `gh` account is one setting shared by every session on this
+machine, so switching it reaches into other projects' sessions. The wrapper
+restores the previous account when it exits, which does not help a session that
+read the setting while it was switched. git needs no wrapper — `user.name` and
 `user.email` are pinned in this repo's own config.
 
 | Thing | ID |

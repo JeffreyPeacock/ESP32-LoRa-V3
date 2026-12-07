@@ -53,3 +53,9 @@ etc/lxmf/storage/
 # Python bytecode from scripts/, never committed.
 __pycache__/
 *.pyc
+
+# Local scratch output, never committed. The meshview scrape lands here and
+# contains other operators' coordinates. Both spellings are covered on purpose:
+# the directory is .tmp, and a plain tmp/ made by hand stays ignored too.
+.tmp/
+tmp/

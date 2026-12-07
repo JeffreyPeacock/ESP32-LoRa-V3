@@ -429,7 +429,7 @@ lost board, and the new MAC has to be read off the new one.
 | Power | USB from pi4 **plus a 3000 mAh pack** (2026-09-26) — carries ~20–26 h if USB or pi4 power is lost |
 | Serial path | `…platform-fd500000.pcie…usb-0:1.3:1.0-port0` on pi4 |
 | udev rule | installed on pi4 2026-09-25, `99-heltec-cp210x.rules`; survives reboot |
-| Set by | WFAI-Ops #264, #265 — both closed 2026-09-25 |
+| Set by | the host-side ops tickets for pi4, both closed 2026-09-25 |
 
 **This setup is two separable halves, and only one of them is general.** The
 radio-side configuration above — MQTT, WiFi, per-channel uplink, position — is
