@@ -26,20 +26,23 @@ static void reportChip() {
   // ESP32-S3 v0.2 prints as 0. esptool reports the full major.minor.
   Serial.printf("chip      : %s rev %d (major), %d core(s) @ %lu MHz\n",
                 ESP.getChipModel(), ESP.getChipRevision(), ESP.getChipCores(),
-                (unsigned long)getCpuFrequencyMhz());
+                static_cast<unsigned long>(getCpuFrequencyMhz()));
   Serial.printf("flash     : %lu bytes @ %lu Hz\n",
-                (unsigned long)ESP.getFlashChipSize(),
-                (unsigned long)ESP.getFlashChipSpeed());
-  Serial.printf("heap free : %lu bytes\n", (unsigned long)ESP.getFreeHeap());
-  Serial.printf("psram     : %lu bytes\n", (unsigned long)ESP.getPsramSize());
+                static_cast<unsigned long>(ESP.getFlashChipSize()),
+                static_cast<unsigned long>(ESP.getFlashChipSpeed()));
+  Serial.printf("heap free : %lu bytes\n",
+                static_cast<unsigned long>(ESP.getFreeHeap()));
+  Serial.printf("psram     : %lu bytes\n",
+                static_cast<unsigned long>(ESP.getPsramSize()));
   // getEfuseMac() packs the MAC little-endian: octet 1 of the printed address
   // is the low byte of the return value, not the high byte. Printing it
   // high-byte-first yields the address reversed, which will not match what
   // esptool reports and would give every node the wrong identity.
   const uint64_t mac = ESP.getEfuseMac();
-  Serial.printf("efuse mac : %02X:%02X:%02X:%02X:%02X:%02X\n", (uint8_t)mac,
-                (uint8_t)(mac >> 8), (uint8_t)(mac >> 16), (uint8_t)(mac >> 24),
-                (uint8_t)(mac >> 32), (uint8_t)(mac >> 40));
+  Serial.printf("efuse mac : %02X:%02X:%02X:%02X:%02X:%02X\n",
+                static_cast<uint8_t>(mac), static_cast<uint8_t>(mac >> 8),
+                static_cast<uint8_t>(mac >> 16), static_cast<uint8_t>(mac >> 24),
+                static_cast<uint8_t>(mac >> 32), static_cast<uint8_t>(mac >> 40));
   Serial.printf("arduino   : %d.%d.%d\n", ESP_ARDUINO_VERSION_MAJOR,
                 ESP_ARDUINO_VERSION_MINOR, ESP_ARDUINO_VERSION_PATCH);
   Serial.printf("radiolib  : %d.%d.%d\n", RADIOLIB_VERSION_MAJOR,
@@ -113,7 +116,7 @@ static bool initRadio() {
 
   Serial.printf("  SX1262 up at %.1f MHz, SF9/BW125/CR4:7\n", LORA_FREQ_MHZ);
   Serial.printf("  random sample from radio RSSI: 0x%08lX\n",
-                (unsigned long)radio.random(0x7FFFFFFF));
+                static_cast<unsigned long>(radio.random(0x7FFFFFFF)));
   return true;
 }
 
