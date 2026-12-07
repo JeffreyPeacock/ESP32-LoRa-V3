@@ -59,3 +59,8 @@ __pycache__/
 # the directory is .tmp, and a plain tmp/ made by hand stays ignored too.
 .tmp/
 tmp/
+
+# Editor-local MCP server configuration. CLion writes this with a localhost URL
+# and a launch-origin header for the running IDE, so it is per-machine state and
+# means nothing to anyone else cloning a public repo.
+.mcp.json
